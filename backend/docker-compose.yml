@@ -1,0 +1,16 @@
+version: "3.9"
+
+services:
+  tinode:
+    image: tinode/tinode
+    container_name: tinode-server
+    ports:
+      - "6060:6060"
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo
+    container_name: tinode-mongo
+    ports:
+      - "27017:27017"
