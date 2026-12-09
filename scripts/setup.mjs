@@ -24,13 +24,18 @@ const fail = (msg) => {
   process.exit(1);
 };
 
+// On Windows, npm/docker are .cmd shims that need a shell; pass one command string
+// (all arguments here are fixed literals) to avoid Node's DEP0190 warning.
+const isWin = process.platform === "win32";
+const sh = (cmd, args, opts) =>
+  isWin ? spawnSync([cmd, ...args].join(" "), { shell: true, ...opts }) : spawnSync(cmd, args, opts);
+
 function run(cmd, args, opts = {}) {
-  const res = spawnSync(cmd, args, { stdio: "inherit", shell: process.platform === "win32", ...opts });
-  return res.status === 0;
+  return sh(cmd, args, { stdio: "inherit", ...opts }).status === 0;
 }
 
 function quiet(cmd, args) {
-  const res = spawnSync(cmd, args, { encoding: "utf8", shell: process.platform === "win32" });
+  const res = sh(cmd, args, { encoding: "utf8" });
   return res.status === 0 ? res.stdout.trim() : null;
 }
 
@@ -39,7 +44,7 @@ step("Checking prerequisites");
 const nodeMajor = Number(process.versions.node.split(".")[0]);
 if (nodeMajor < 22) fail(`Node.js 22 or newer is required (found ${process.versions.node}).`);
 console.log(`Node.js ${process.versions.node}`);
-const dockerVersion = quiet("docker", ["version", "--format", "{{.Server.Version}}"]);
+const dockerVersion = quiet("docker", ["version", "--format", isWin ? '"{{.Server.Version}}"' : "{{.Server.Version}}"]);
 if (!dockerVersion) fail("Docker is not running. Install Docker Desktop, start it, and run `npm run setup` again.");
 console.log(`Docker ${dockerVersion}`);
 
@@ -134,7 +139,8 @@ console.log(`
   Backend API:     http://localhost:${env.PORT || 3000}/api/v1
   Chat (Tinode):   ${env.TINODE_URL || "http://localhost:6060"}
 
-  Log in as the seeded HR admin:
+  On a freshly created database, log in as the seeded HR admin:
     email:    ${env.SEED_ADMIN_EMAIL}
     password: see SEED_ADMIN_PASSWORD in backend/.env
+  (An existing database keeps its own users; the seeder doesn't touch it.)
 `);

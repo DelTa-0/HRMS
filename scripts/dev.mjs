@@ -15,7 +15,8 @@ if (!existsSync(join(root, "backend", ".env")) || !existsSync(join(root, "backen
 }
 
 // Make sure the database and chat containers are up (no-op if they already are).
-spawnSync("docker", ["compose", "up", "-d"], { cwd: join(root, "backend"), stdio: "ignore", shell: isWin });
+if (isWin) spawnSync("docker compose up -d", { cwd: join(root, "backend"), stdio: "ignore", shell: true });
+else spawnSync("docker", ["compose", "up", "-d"], { cwd: join(root, "backend"), stdio: "ignore" });
 
 const apps = [
   { name: "backend ", color: "\x1b[35m", dir: "backend" },
@@ -23,7 +24,8 @@ const apps = [
 ];
 
 const children = apps.map(({ name, color, dir }) => {
-  const child = spawn("npm", ["run", "dev"], { cwd: join(root, dir), shell: isWin, env: process.env });
+  const opts = { cwd: join(root, dir), env: process.env };
+  const child = isWin ? spawn("npm run dev", { ...opts, shell: true }) : spawn("npm", ["run", "dev"], opts);
   const prefix = `${color}[${name}]\x1b[0m `;
   const pipe = (stream, out) => {
     let buf = "";
