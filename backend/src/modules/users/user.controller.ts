@@ -39,8 +39,16 @@ class UserController extends BaseController {
         bankDetails,
         contactDetail,
       );
-      //create user for chat
-      await this.chatUserService.createTinodeUser(user.id, user.companyEmail);
+      //create user for chat (non-fatal: the account is created lazily on first /chat/token if this fails)
+      try {
+        await this.chatUserService.createTinodeUser(
+          user.id,
+          user.companyEmail,
+          [user.firstName, user.lastName].filter(Boolean).join(" "),
+        );
+      } catch (chatErr) {
+        console.error("Chat account creation failed:", chatErr);
+      }
       console.log(user, "here in user controller");
       this.sendReponse(
         res,

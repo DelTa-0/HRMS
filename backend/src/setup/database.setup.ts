@@ -9,14 +9,15 @@ import LeaveDetails from "../modules/leave/leave.model";
 import EventType from "../modules/event-type/event-type.model";
 import Announcements from "../modules/announcement/announcement.model";
 import ChatUser from "../modules/chat/chat.model";
+import { DATABASE_CONFIG } from "../config/database.config";
 
 const databaseSetup = new Sequelize({
   dialect: "postgres",
-  host: "localhost",
-  port: 5432,
-  username: "postgres",
-  password: "admin",
-  database: "hrms_db",
+  host: DATABASE_CONFIG.HOST,
+  port: DATABASE_CONFIG.PORT,
+  username: DATABASE_CONFIG.USERNAME,
+  password: DATABASE_CONFIG.PASSWORD,
+  database: DATABASE_CONFIG.DATABASE,
   models: [
     User,
     Attendence,

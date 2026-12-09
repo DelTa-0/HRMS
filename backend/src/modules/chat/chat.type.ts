@@ -13,9 +13,13 @@ export type IChatUserCreationAttributes = Omit<
 
 export interface IChatTokenResponse {
   token: string;
+  expires: string;
+  tinodeUid: string;
+  wsUrl: string;
+  apiKey: string;
 }
 
 export interface IChatUserService {
-  createTinodeUser(hrmsUserId: number, email: string): any;
-  getTinodeToken(hrmsUserId: number): any;
+  createTinodeUser(hrmsUserId: number, email: string, displayName?: string): Promise<unknown>;
+  getTinodeToken(hrmsUserId: number): Promise<IChatTokenResponse>;
 }

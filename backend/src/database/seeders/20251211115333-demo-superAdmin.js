@@ -1,20 +1,12 @@
 "use strict";
 
-/** @type {import('sequelize-cli').Migration} */
+/**
+ * Legacy seeder: it used to insert a demo row with a plain-text password into the
+ * unused "hr" table. Kept as a no-op so databases that already ran it stay consistent.
+ *
+ * @type {import('sequelize-cli').Migration}
+ */
 module.exports = {
-  up: (queryInterface, Sequelize) => {
-    return queryInterface.bulkInsert("hr", [
-      {
-        firstName: "hr",
-        lastName: "admin",
-        email: "hr@example.com",
-        password: "admin",
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      },
-    ]);
-  },
-  down: (queryInterface, Sequelize) => {
-    return queryInterface.bulkDelete("hr", null, {});
-  },
+  async up() {},
+  async down() {},
 };

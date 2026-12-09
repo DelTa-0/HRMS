@@ -1,16 +1,66 @@
-version: "3.9"
-
+# Local infrastructure for HRMS. Values come from backend/.env
+# (docker compose reads it automatically; `npm run setup` at the repo root creates it).
+#
+#   hrms-db   PostgreSQL for the HRMS app      -> localhost:${HRMS_DB_HOST_PORT:-5433}
+#   tinode    Tinode chat server               -> http://localhost:6060
+#   tinode-db PostgreSQL used only by Tinode   (internal, not exposed)
 services:
-  tinode:
-    image: tinode/tinode
-    container_name: tinode-server
+  hrms-db:
+    image: postgres:16-alpine
+    container_name: hrms-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: ${DB_NAME:-hrms_db}
     ports:
-      - "6060:6060"
-    depends_on:
-      - mongo
+      - "127.0.0.1:${HRMS_DB_HOST_PORT:-5433}:5432"
+    volumes:
+      - hrms-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-hrms_db}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
-  mongo:
-    image: mongo
-    container_name: tinode-mongo
+  tinode-db:
+    image: postgres:16-alpine
+    container_name: hrms-tinode-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${TINODE_DB_PASSWORD:?set TINODE_DB_PASSWORD in .env}
+      # Tinode creates its own "tinode" database on first start; its bootstrap
+      # connection uses the db named after the user, hence user "postgres".
+    volumes:
+      - tinode-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  tinode:
+    image: tinode/tinode-postgres:0.25.5
+    container_name: hrms-tinode
+    restart: unless-stopped
+    depends_on:
+      tinode-db:
+        condition: service_healthy
     ports:
-      - "27017:27017"
+      - "127.0.0.1:6060:6060"
+    environment:
+      POSTGRES_DSN: postgresql://postgres:${TINODE_DB_PASSWORD}@tinode-db:5432/tinode?sslmode=disable&connect_timeout=10
+      WAIT_FOR: tinode-db:5432
+      # No demo users (alice, bob, ...) with well-known passwords.
+      SAMPLE_DATA: ""
+      API_KEY_SALT: ${TINODE_API_KEY_SALT:?set TINODE_API_KEY_SALT in .env}
+      AUTH_TOKEN_KEY: ${TINODE_AUTH_TOKEN_KEY:?set TINODE_AUTH_TOKEN_KEY in .env}
+      UID_ENCRYPTION_KEY: ${TINODE_UID_ENCRYPTION_KEY:?set TINODE_UID_ENCRYPTION_KEY in .env}
+    volumes:
+      - tinode-uploads:/opt/tinode/uploads
+
+volumes:
+  hrms-db-data:
+  tinode-db-data:
+  tinode-uploads:

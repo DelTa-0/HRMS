@@ -30,7 +30,7 @@ module.exports = {
         type: Sequelize.DATE,
       },
       role: {
-        type: DataTypes.ENUM("admin", "user", "super_admin"),
+        type: Sequelize.ENUM("admin", "user", "super_admin"),
         allowNull: false,
         defaultValue: "user",
       },

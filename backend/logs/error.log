@@ -1,3 +1,0 @@
-2025-12-16 17:10:14:1014 [31merror[39m: [31mDatabase connection failed: send is not defined[39m
-2025-12-23 17:59:45:5945 [31merror[39m: [31mDatabase connection failed: (0 , import_receiveMessage.consumeVacancies) is not a function[39m
-2025-12-24 09:27:11:2711 [31merror[39m: [31mDatabase connection failed: (0 , import_receiveMessage.consumeVacancies) is not a function[39m

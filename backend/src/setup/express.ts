@@ -6,6 +6,7 @@ import CustomError from "../errors";
 import Logger from "../lib/logger";
 import morganMiddleware from "../config/morgan.middleware";
 import path from "path";
+import { APP_CONFIG } from "../config/app.config";
 import cron from 'node-cron'
 //defining listner before event
 import "../service/mail.config";
@@ -16,7 +17,7 @@ dotenv.config();
 const app = express();
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: APP_CONFIG.CORS_ORIGIN,
     credentials:true,
   }),
 );

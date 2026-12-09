@@ -15,6 +15,7 @@ class ChatController extends BaseController {
         const token=await this.chatUserService.getTinodeToken(hrmsUserId);
         res.json(token);
     }catch(error){
+        console.error("Chat token error:", error);
         throw new CustomError("Failed to generate chat token",500);
     }
   };
